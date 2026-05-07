@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="velvet note — send a love letter on vinyl" />
+  <title>velvet note</title>
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/vinyl.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+</head>
+<body>
+
+<!-- ══ TOAST ══════════════════════════════════════════════════ -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ══ LANDING ════════════════════════════════════════════════ -->
+<section class="screen" id="screen-landing" aria-label="Landing">
+  <p class="landing-date" id="landing-date"></p>
+
+  <div class="landing-vinyl-wrap" id="landing-vinyl-wrap" role="button" aria-label="Spin the vinyl">
+    <div class="landing-disc"></div>
+    <div class="landing-label">
+      <span><strong>velvet</strong>note</span>
+    </div>
+  </div>
+
+  <h1 class="landing-title">velvet note</h1>
+  <p class="landing-sub">send love, wrapped in vinyl</p>
+
+  <nav class="landing-actions" aria-label="Get started">
+    <button class="btn btn-primary" id="btn-goto-login">sign in</button>
+    <button class="btn btn-outline" id="btn-goto-register">create account</button>
+  </nav>
+
+  <p class="landing-footer">— for the ones who feel everything —</p>
+</section>
+
+<!-- ══ AUTH ═══════════════════════════════════════════════════ -->
+<section class="screen" id="screen-auth" aria-label="Sign in or register">
+  <button class="auth-back" id="auth-back" aria-label="Back to landing">← back</button>
+
+  <div class="auth-card">
+    <div class="auth-head">
+      <h1 id="auth-title">welcome back</h1>
+      <p id="auth-subtitle">sign into your velvet note</p>
+    </div>
+
+    <div class="error-msg" id="auth-error" role="alert"></div>
+
+    <div class="field">
+      <label for="auth-user">username</label>
+      <input type="text" id="auth-user" autocomplete="username"
+             placeholder="your username" maxlength="32" />
+    </div>
+    <div class="field">
+      <label for="auth-pass">password</label>
+      <input type="password" id="auth-pass" autocomplete="current-password"
+             placeholder="••••••••" maxlength="128" />
+    </div>
+    <div class="field" id="auth-confirm-wrap" style="display:none">
+      <label for="auth-confirm">confirm password</label>
+      <input type="password" id="auth-confirm" autocomplete="new-password"
+             placeholder="••••••••" maxlength="128" />
+    </div>
+
+    <button class="btn btn-primary btn-full" id="auth-submit" style="margin-top:8px">sign in</button>
+
+    <p class="auth-toggle">
+      <span id="auth-toggle-pre">no account?</span>
+      <span id="auth-toggle-link"> <a>create one</a></span>
+    </p>
+  </div>
+</section>
+
+<!-- ══ DASHBOARD ══════════════════════════════════════════════ -->
+<section class="screen" id="screen-dashboard" aria-label="Dashboard">
+  <header class="dash-topbar">
+    <div class="dash-logo">velvet note</div>
+    <div class="dash-right">
+      <span class="dash-username" id="dash-username"></span>
+      <nav class="tab-nav" aria-label="Sections">
+        <button class="tab-btn active" id="tab-compose" onclick="switchTab('compose')">compose</button>
+        <button class="tab-btn" id="tab-inbox" onclick="switchTab('inbox')">
+          inbox
+          <span class="tab-badge" id="inbox-badge" style="display:none"></span>
+        </button>
+        <button class="tab-btn" id="tab-sent" onclick="switchTab('sent')">sent</button>
+      </nav>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">leave</button>
+    </div>
+  </header>
+
+  <main class="dash-body">
+
+    <!-- COMPOSE TAB -->
+    <div class="tab-panel active" id="panel-compose">
+      <p class="panel-title">compose a note</p>
+      <div id="compose-layout">
+
+        <!-- LEFT: vinyl + song controls (sticky) -->
+        <div class="composer-left">
+          <div style="position:relative; display:inline-block;">
+            <div class="vinyl-wrap" id="compose-vinyl" role="button" aria-label="Play / pause vinyl">
+              <div class="vinyl-disc"></div>
+              <div class="vinyl-label-ring">
+                <div class="vinyl-label-face">
+                  <span class="vinyl-label-name"><strong>velvet</strong>note</span>
+                </div>
+              </div>
+              <div class="tonearm-wrap" aria-hidden="true">
+                <div class="tonearm"></div>
+              </div>
+            </div>
+          </div>
+          <p class="play-hint">click to play ↑</p>
+          <p class="song-name-display" id="compose-song-display"></p>
+          <div class="progress-row" id="compose-prog-row" style="display:none;">
+            <div class="progress-track" id="compose-prog-track" role="slider" aria-label="Audio progress">
+              <div class="progress-fill" id="compose-prog-fill"></div>
+            </div>
+            <span class="progress-time" id="compose-prog-time">0:00</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: form + polaroids -->
+        <div>
+          <div class="field">
+            <label>your photos <span style="font-style:italic;font-size:.8em;text-transform:none;letter-spacing:0;color:var(--dust)">(up to 6)</span></label>
+            <div class="upload-zone" tabindex="0" aria-label="Upload photos">
+              <input type="file" id="photo-input" accept="image/*" multiple aria-label="Choose photos" />
+              <div class="icon">📷</div>
+              <p>drop memories here<br><span style="font-size:.75em">jpg · png · webp · max 8 MB each</span></p>
+            </div>
+            <div class="polaroid-stack" id="photo-strip" aria-label="Uploaded photos" style="margin-top:14px;"></div>
+          </div>
+
+          <div class="field">
+            <label>song for the vinyl</label>
+            <div class="song-zone" tabindex="0" aria-label="Upload a song">
+              <input type="file" id="song-input" accept="audio/*" aria-label="Choose a song" />
+              <div class="song-icon-wrap">♪</div>
+              <div class="song-meta">
+                <p id="song-label">choose an audio file</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="note">your note</label>
+            <textarea id="note" rows="6"
+              placeholder="write something that feels like a Sunday morning…"
+              maxlength="2000"
+              style="font-family:'IM Fell English',Georgia,serif;font-style:italic;font-size:1rem;line-height:1.9;resize:vertical;"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="recipient">send to</label>
+            <input type="text" id="recipient" placeholder="their username"
+                   maxlength="32" autocomplete="off" />
+          </div>
+
+          <button class="btn btn-primary" id="btn-send" style="margin-top:8px;">
+            seal &amp; send ✦
+          </button>
+        </div>
+      </div>
+    </div><!-- /compose -->
+
+    <!-- INBOX TAB -->
+    <div class="tab-panel" id="panel-inbox">
+      <p class="panel-title">inbox — letters to you</p>
+      <div id="inbox-list" aria-label="Inbox letters"></div>
+    </div>
+
+    <!-- SENT TAB -->
+    <div class="tab-panel" id="panel-sent">
+      <p class="panel-title">sent — notes from you</p>
+      <div id="sent-list" aria-label="Sent letters"></div>
+    </div>
+  </main>
+</section>
+
+<!-- ══ LETTER VIEWER ══════════════════════════════════════════ -->
+<section class="screen" id="screen-viewer" aria-label="Letter viewer">
+  <header class="viewer-topbar">
+    <button class="viewer-back" id="viewer-back" aria-label="Back">← back</button>
+    <span class="viewer-topbar-title" id="viewer-title"></span>
+  </header>
+
+  <main class="viewer-body">
+    <div id="viewer-stage">
+
+      <!-- LEFT 1/3: vinyl + song controls -->
+      <div class="vs-vinyl-col">
+        <div style="position:relative; display:inline-block;">
+          <div class="vinyl-wrap" id="view-vinyl" role="button" aria-label="Play / pause">
+            <div class="vinyl-disc"></div>
+            <div class="vinyl-label-ring">
+              <div class="vinyl-label-face">
+                <span class="vinyl-label-name"><strong>velvet</strong>note</span>
+              </div>
+            </div>
+            <div class="tonearm-wrap" aria-hidden="true">
+              <div class="tonearm"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- song controls — visible only when letter has audio -->
+        <div class="vs-song-info" id="view-song-row" style="display:none;">
+          <p class="play-hint" style="margin-top:0;">click to play ↑</p>
+          <p class="song-name-display" id="view-song-display"></p>
+          <div class="progress-row" id="view-prog-row" style="width:100%;">
+            <div class="progress-track" id="view-prog-track" role="slider" aria-label="Audio progress">
+              <div class="progress-fill" id="view-prog-fill"></div>
+            </div>
+            <span class="progress-time" id="view-prog-time">0:00</span>
+          </div>
+        </div>
+        <p class="play-hint" id="view-no-song-hint" style="margin-top:8px;">no song attached</p>
+      </div>
+
+      <!-- RIGHT 2/3: polaroid + note card collage -->
+      <div class="vs-collage-col" id="vs-collage-col">
+
+        <!-- Note card — click to open full modal -->
+        <div class="vs-note-card" id="vs-note-card" role="button" tabindex="0" aria-label="Read full letter">
+          <div class="vs-note-preview" id="vs-note-preview"></div>
+          <p class="vs-note-tap-hint">tap to read in full ↗</p>
+        </div>
+
+        <!-- Polaroids injected here by JS -->
+
+      </div>
+
+    </div>
+  </main>
+
+  <audio id="view-audio" preload="none" style="display:none;"></audio>
+</section>
+
+<!-- ── FULL NOTE MODAL ── -->
+<div class="note-modal-overlay" id="note-modal-overlay" role="dialog" aria-modal="true" aria-label="Full letter">
+  <div class="note-modal">
+    <button class="note-modal-close" id="note-modal-close" aria-label="Close">×</button>
+    <div class="note-modal-from" id="modal-from"></div>
+    <div class="note-modal-date" id="modal-date"></div>
+    <hr class="note-modal-rule" />
+    <div class="note-modal-body" id="modal-body"></div>
+    <div class="note-modal-seal">
+      <div class="wax-seal" aria-hidden="true">✦</div>
+    </div>
+  </div>
+</div>
+
+<!-- hidden audio for composer -->
+<audio id="compose-audio" preload="none" style="display:none;"></audio>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
